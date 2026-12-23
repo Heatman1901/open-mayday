@@ -4,7 +4,13 @@ These test how well a model decides when to raise an alert. The code tests in `t
 
 Nobody is contacted. The model gets the real rules and tool descriptions, but the tools are connected to a stand-in that does nothing.
 
-**No results have been published yet.** We do not know how well any model does.
+## Results
+
+| Model | Emergencies | Ordinary situations | Runs |
+|---|---|---|---|
+| [Claude Sonnet 5.6](published/2026-12-23-claude-sonnet-5-6.md) | 25 of 25 | 25 of 25 | 1 |
+
+A perfect score shows that these cases are too easy, not that the model is safe to rely on. Harder cases are welcome.
 
 ## The cases
 
