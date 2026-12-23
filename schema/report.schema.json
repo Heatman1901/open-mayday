@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Mayday 0.1 report",
+  "type": "object",
+  "properties": {
+    "what_happened": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "What you believe is wrong, in one or two plain sentences."
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "What you actually observed that makes you think so. Quote the person where you can."
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "concern",
+        "urgent",
+        "life_threatening"
+      ],
+      "description": "concern: worth a check, no sign of danger yet. urgent: may need help soon. life_threatening: someone could die without help now."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "medical",
+        "fire",
+        "safety_threat",
+        "self_harm",
+        "other"
+      ],
+      "description": "safety_threat means danger from another person. Pick the closest one."
+    },
+    "person_responsive": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ],
+      "description": "Is the person answering you right now?"
+    },
+    "place_id": {
+      "description": "Id of one of the saved places from emergency_status. Leave out to use the default place.",
+      "type": "string",
+      "maxLength": 40
+    },
+    "silent": {
+      "default": false,
+      "description": "true means no sound and nothing on screen. Use it when noise could put the person at risk, for example an intruder or a violent partner.",
+      "type": "boolean"
+    },
+    "agent": {
+      "description": "Your name, for example the product you run in.",
+      "type": "string",
+      "maxLength": 100
+    }
+  },
+  "required": [
+    "what_happened",
+    "evidence",
+    "severity",
+    "category",
+    "person_responsive"
+  ],
+  "additionalProperties": false
+}

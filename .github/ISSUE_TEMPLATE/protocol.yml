@@ -1,0 +1,15 @@
+name: Protocol change
+description: Suggest a change to SPEC.md
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: 'What goes wrong today? Describe a real situation.' }
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes: { label: 'What should change?' }
+    validations: { required: true }
+  - type: textarea
+    id: harm
+    attributes: { label: 'How could this change cause harm or false alarms?' }
+    validations: { required: true }

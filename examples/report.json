@@ -1,0 +1,8 @@
+{
+  "what_happened": "The person described chest pain and then stopped answering.",
+  "evidence": "Their last message was \"chest hurts, can't breathe\". No answer to three questions since.",
+  "severity": "life_threatening",
+  "category": "medical",
+  "person_responsive": "no",
+  "agent": "Example agent"
+}
