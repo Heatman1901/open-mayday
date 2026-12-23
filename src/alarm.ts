@@ -8,9 +8,12 @@ export interface Alarm { stop(): Promise<void> }
 export type AlarmOptions = { text: string; volume: number; seconds: number };
 
 // Text reaches these scripts through environment variables, so it is never run as code.
+// If MAYDAY_STEPS names a file, the script writes its steps there, so a test can follow it.
 // Each script also stops by itself when the relay is gone or the time is up, and puts the old volume back.
 const WINDOWS = `
 $ErrorActionPreference='Continue'
+function Step($s) { if ($env:MAYDAY_STEPS) { try { [IO.File]::AppendAllText($env:MAYDAY_STEPS, "$(Get-Date -Format o) $s\`n") } catch {} } }
+Step 'begin'
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
 [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -30,11 +33,13 @@ public static class Vol {
 }
 '@
 $voice=$null; try { Add-Type -AssemblyName System.Speech; $voice=New-Object System.Speech.Synthesis.SpeechSynthesizer } catch {}
+Step 'speech ready'
 $want=[single]([int]$env:MAYDAY_VOLUME/100)
 $old=$null; try { $old=[Vol]::Level; $oldMute=[Vol]::Mute } catch {}
 $end=(Get-Date).AddSeconds([double]$env:MAYDAY_SECONDS)
 function Go { (Get-Date) -lt $end -and -not (Test-Path -LiteralPath $env:MAYDAY_STOP) -and (Get-Process -Id $env:MAYDAY_PARENT -ErrorAction SilentlyContinue) }
 try {
+  Step 'running'
   while (Go) {
     try { [Vol]::Mute=$false; [Vol]::Level=$want } catch {}
     try { if ($want -gt 0) { for ($i=0; $i -lt 5 -and (Go); $i++) { [Console]::Beep(1900,220); [Console]::Beep(1250,220) } } } catch {}
@@ -45,14 +50,17 @@ try {
     } catch {}
     for ($i=0; $i -lt 15 -and (Go); $i++) { Start-Sleep -Milliseconds 100 }
   }
-} finally { if ($null -ne $old) { [Vol]::Level=$old; [Vol]::Mute=$oldMute } }
+  Step 'stopping'
+} finally { if ($null -ne $old) { [Vol]::Level=$old; [Vol]::Mute=$oldMute }; Step 'volume restored' }
 `;
 
 const LOOP = `
 end=$(( $(date +%s) + $MAYDAY_SECONDS ))
 go() { [ "$(date +%s)" -lt "$end" ] && [ ! -e "$MAYDAY_STOP" ] && kill -0 "$MAYDAY_PARENT" 2>/dev/null; }
-trap restore EXIT
+step() { [ -z "$MAYDAY_STEPS" ] || echo "$(date) $1" >> "$MAYDAY_STEPS"; }
+trap 'step stopping; restore; step "volume restored"' EXIT
 trap 'exit 0' TERM INT
+step running
 while go; do loud; siren; go && speak; sleep 1; done
 `;
 const MAC = `
