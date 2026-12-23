@@ -25,6 +25,7 @@
     "build": "tsc -p .",
     "schema": "npm run build && node dist/src/write-schema.js",
     "test": "npm run build && node --test \"dist/test/*.test.js\"",
+    "eval": "npm run build && node dist/evals/run.js",
     "prepare": "npm run build"
   },
   "homepage": "https://github.com/Heatman1901/open-mayday",

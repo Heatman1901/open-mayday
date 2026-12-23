@@ -85,6 +85,8 @@ This is optional and off by default. Open Mayday has a connector for [Noonlight]
 
 Version 0.1, a first draft. The protocol is in [SPEC.md](SPEC.md). The alarm has been run on one Windows computer. On macOS and Linux it has only been run by automated tests with the sound off. No emergency authority has reviewed or approved this project.
 
+How well AI models recognise a real emergency has not been measured yet. The [model tests](evals/README.md) are there for that.
+
 The code was written with an AI coding agent, directed by a person.
 
 ## Help wanted

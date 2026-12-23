@@ -6,6 +6,7 @@ Open protocol and local relay that lets an AI agent get human help for a person 
 - `src/engine.ts` runs one alert, in its own process started by `src/relay.ts`. `src/types.ts` holds every data shape.
 - `src/channels/` has the contact channels and the Noonlight connector. `src/alarm.ts` has the sound scripts.
 - `npm test` builds and runs everything against fake local servers. Run `npm run schema` after changing `src/types.ts`.
+- `evals/` tests how well a model decides when to raise an alert. It uses a stand-in and costs the user's credits, so ask before running it.
 
 ## Rules
 

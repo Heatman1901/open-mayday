@@ -4,6 +4,7 @@ Thank you for helping. This software may be used on someone's worst day, so we p
 
 ## Where help is needed
 
+- Running the [model tests](evals/README.md) on different models, and reviewing the example conversations
 - Testing the alarm on real macOS and Linux computers
 - Monitoring services outside the US
 - Alarm and message text in other languages
