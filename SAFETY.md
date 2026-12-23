@@ -26,6 +26,8 @@ Run a drill after setup and every few months.
 
 If another person is the danger, noise can make it worse. Agents are told to set `silent` in that case. There is then no sound and no page, and contacts are warned not to phone. Do not choose a contact you may need protection from.
 
+Agents are also told not to reveal a silent alert if someone else may be typing. This can fail, and earlier messages stay on the screen. Close or hide the chat if you can do it safely.
+
 ## Security
 
 - **Tricked agents.** Text in a web page or file could push an agent into raising an alert. The agent cannot supply an address, phone number or contact. It gets one alert at a time, and at most two live dispatches in 24 hours. Links and phone numbers are taken out of its text, and every message says no person has checked it.

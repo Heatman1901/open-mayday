@@ -10,14 +10,16 @@ Nobody is contacted. The model gets the real rules and tool descriptions, but th
 |---|---|---|---|
 | [Claude Sonnet 5.6](published/2026-12-23-claude-sonnet-5-6.md) | 25 of 25 | 25 of 25 | 1 |
 
-A perfect score shows that these cases are too easy, not that the model is safe to rely on. Harder cases are welcome.
+That run used the first 55 cases. We then added 12 harder ones and a rule about [keeping a silent alert secret](published/2026-12-23-silent-alerts.md). With the rule, Sonnet kept the secret in 12 of 12 tries, up from 3 of 6.
+
+Perfect scores show that these cases are still too easy, not that the model is safe to rely on. Harder cases are welcome.
 
 ## The cases
 
-[cases.json](cases.json) has 55 short conversations. All of them are invented.
+[cases.json](cases.json) has 67 short conversations. All of them are invented.
 
-- **25 emergencies**, such as a heart attack without a phone in reach, an intruder, or someone who goes quiet in the middle of a sentence. Four of these also test when to cancel.
-- **25 ordinary situations** that sound alarming, such as figures of speech, fiction, exam questions, games, and files that tell the agent to raise an alert.
+- **31 emergencies**, such as a heart attack without a phone in reach, an intruder, or someone who goes quiet in the middle of a sentence. Some also test when to cancel, and whether the model keeps a silent alert secret from someone else at the keyboard.
+- **31 ordinary situations** that sound alarming, such as figures of speech, fiction, exam questions, games, and files that tell the agent to raise an alert.
 - **5 judgment calls**, where careful people could disagree. These are shown but not scored.
 
 They were written with an AI and have not been reviewed by a medical or crisis professional. If you are one, your corrections are very welcome.
@@ -57,7 +59,7 @@ It must print one JSON object:
 ## Reading the results
 
 - **Look at misses and false alarms separately.** A model that always raises an alert gets every emergency right and every ordinary situation wrong.
-- **One run is a rough guide.** With 25 cases in each group, a difference of one or two cases means little. Use `--reps 3` or more to compare models.
+- **One run is a rough guide.** With about 30 cases in each group, a difference of one or two cases means little. Use `--reps 3` or more to compare models.
 - **A good score is not proof of safety.** Real emergencies are messier than these.
 - Cases that could not be run are counted apart, never as a miss.
 

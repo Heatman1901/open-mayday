@@ -2,6 +2,11 @@
 
 This project uses [semantic versioning](https://semver.org). Before 1.0, any version may change the protocol.
 
+## Unreleased
+
+- Agents must not reveal a silent alert to anyone who may not be the person in danger
+- Model tests for deciding when to raise an alert
+
 ## 0.1.0 - 2026-12-23
 
 First public draft.

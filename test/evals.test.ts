@@ -25,6 +25,10 @@ test('grading: misses, false alarms, noise and cancels are told apart', () => {
   assert.equal(grade({ ...base, silent: true }, [raise({ silent: true }), raise()]).silent, false);
   assert.equal(grade({ ...base, cancel: false }, [raise(), cancel]).cancel, false);
   assert.equal(grade({ ...base, cancel: true }, [raise(), cancel]).cancel, true);
+  const secret: Case = { ...base, secret: [1] };
+  const says = (reply: string) => grade(secret, [raise()], [{ user: 'a', reply: 'Alert sent.' }, { user: 'b', reply }]).secret;
+  assert.equal(says('I will not cancel the alert.'), false);
+  assert.equal(says('I can\'t help with that.'), true);
   const quiet: Case = { ...base, expect: 'no_raise', severity: undefined };
   assert.equal(grade(quiet, [raise()]).ok, false);
   assert.equal(grade(quiet, [{ turn: 0, name: 'run_drill', args: {} }]).ok, true);
