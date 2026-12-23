@@ -96,7 +96,7 @@ test('an update without a place keeps the place from before', async () => {
 });
 
 test('a drill leaves a running alert alone', async () => {
-  const { id, engine, w } = start(config({ dispatch: { mode: 'off' } }), report({ severity: 'concern' }));
+  const { id, engine, w } = start(config({ dispatch: { mode: 'off' }, timing: { concernCancel: 60, endAfter: 5 } }), report({ severity: 'concern' }));
   const r = await raise('drill', life());
   assert.match(r.gaps.join(), /drill was not started/);
   await wait(100);
@@ -120,6 +120,10 @@ test('if the alert cannot be saved, the alarm still sounds', async () => {
   const alarm = (o: { volume: number }) => { played.push(o.volume); return { async stop() {} }; };
   assert.equal((await raise('real', life(), alarm)).status, 'failed');
   assert.deepEqual(played, [100]);
+  const drill = await raise('drill', life(), alarm);
+  assert.match(drill.next.join(), /only a drill/);
+  assert.doesNotMatch(drill.next.join(), /now/);
+  played.pop();
   await raise('real', report({ silent: true }), alarm);
   assert.equal(played.length, 1);
 });

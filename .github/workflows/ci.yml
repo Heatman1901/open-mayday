@@ -23,6 +23,8 @@ jobs:
         with: { node-version: '${{ matrix.node }}', cache: npm }
       - run: npm ci
       - run: npm test
+      - name: Run the alarm script with the sound off
+        run: node --test dist/test/alarm.test.js
         env: { MAYDAY_TEST_ALARM: '1' }
       - run: npm audit --omit=dev --audit-level=high
       - name: Check the macOS sound commands

@@ -36,17 +36,17 @@ export const config = (o: { timing?: Loose; dispatch?: Loose; contacts?: unknown
   timing: { concernCancel: 0.3, urgentCancel: 0.3, lifeCancel: 0.3, dispatchAfterNoAnswer: 0.5, repeatEvery: 60, endAfter: 1.5, ...o.timing },
 });
 
-export type World = { sent: (Notice & { to: string })[]; dispatched: Report[]; dispatchCancelled: string[]; alarms: number; stopped: number; acks: Set<string>; fail: Set<string> };
+export type World = { sent: (Notice & { to: string; at: number })[]; dispatched: Report[]; dispatchedAt: number[]; dispatchCancelled: string[]; alarms: number; stopped: number; acks: Set<string>; fail: Set<string> };
 export function start(cfg: Config | undefined, r: Report, kind: Kind = 'real', extra: Partial<Deps> = {}) {
-  const w: World = { sent: [], dispatched: [], dispatchCancelled: [], alarms: 0, stopped: 0, acks: new Set(), fail: new Set() };
+  const w: World = { sent: [], dispatched: [], dispatchedAt: [], dispatchCancelled: [], alarms: 0, stopped: 0, acks: new Set(), fail: new Set() };
   const { id } = store.createIncident(kind, r);
   const engine = new Engine(id, cfg, {
     channel: c => ({
-      async send(n) { if (w.fail.has(c.id)) throw new Error('down'); w.sent.push({ ...n, to: c.id }); },
+      async send(n) { if (w.fail.has(c.id)) throw new Error('down'); w.sent.push({ ...n, to: c.id, at: Date.now() }); },
       async acknowledged() { return w.acks.has(c.id); },
     }),
     dispatcher: () => ({
-      async send(x) { if (w.fail.has('dispatch')) throw new Error('down'); w.dispatched.push(x); return 'ref1'; },
+      async send(x) { if (w.fail.has('dispatch')) throw new Error('down'); w.dispatched.push(x); w.dispatchedAt.push(Date.now()); return 'ref1'; },
       async cancel(ref) { w.dispatchCancelled.push(ref); },
     }),
     alarm: () => { w.alarms++; return { async stop() { w.stopped++; } }; },

@@ -1,29 +1,26 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import * as store from '../src/store.js';
-import { config, report, start, tempHome, until, wait } from './helpers.js';
+import { config, report, start, tempHome, until } from './helpers.js';
 
 beforeEach(tempHome);
+// These compare recorded times. Looking at what has happened "so far" fails when the computer is busy.
 
 test('life-threatening: alarm and contacts at once, dispatch after the cancel window', async () => {
   const { w, done } = start(config(), report({ severity: 'life_threatening' }));
-  await until(() => w.sent.length === 2, 200);
-  assert.equal(w.alarms, 1);
-  assert.equal(w.dispatched.length, 0);
-  await until(() => w.dispatched.length === 1, 1000);
   const s = await done;
   assert.equal(s.status, 'ended');
-  assert.equal(w.dispatched.length, 1);
+  assert.deepEqual([w.alarms, w.sent.length, w.dispatched.length], [1, 2, 1]);
+  assert.ok(w.sent.every(n => n.at <= w.dispatchedAt[0]!));
+  assert.ok(w.dispatchedAt[0]! - s.startedAt >= 295);
 });
 
 test('urgent: contacts wait for the cancel window, dispatch waits for an answer', async () => {
   const { w, done } = start(config(), report());
-  await wait(150);
-  assert.equal(w.sent.length, 0);
-  await until(() => w.sent.length === 2, 1000);
-  assert.equal(w.dispatched.length, 0);
-  await done;
-  assert.equal(w.dispatched.length, 1);
+  const s = await done;
+  assert.deepEqual([w.sent.length, w.dispatched.length], [2, 1]);
+  assert.ok(w.sent.every(n => n.at - s.startedAt >= 295));
+  assert.ok(w.dispatchedAt[0]! - s.startedAt >= 795);
 });
 
 test('urgent: a contact who answers holds the dispatch', async () => {

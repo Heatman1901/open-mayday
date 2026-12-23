@@ -22,10 +22,10 @@ test('one broken contact does not block the other', async () => {
 
 test('a slow contact does not hold up dispatch', async () => {
   const { w, done } = start(config(), report({ severity: 'life_threatening' }), 'real', {
-    channel: () => ({ send: () => wait(1200) }),
+    // Finishes only after the dispatch, so waiting for it would make it fail.
+    channel: () => ({ send: () => until(() => w.dispatched.length === 1) }),
   });
-  await until(() => w.dispatched.length === 1, 800);
-  await done;
+  assert.deepEqual((await done).contacts.map(c => c.status), ['sent', 'sent']);
 });
 
 test('silent: no alarm, and it cannot be made loud again', async () => {

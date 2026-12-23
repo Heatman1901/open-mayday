@@ -52,6 +52,11 @@ async function delivered(id: string) {
   return false;
 }
 
+const DRILL_NEXT = [
+  'This is only a drill. Nobody should call emergency services.',
+  'Call emergency_status in about 20 seconds and tell the person who was reached.',
+];
+
 /** What to do when the disk is full or the folder cannot be used: make noise, which needs neither. */
 function lastResort(kind: Kind, report: Report, config: Config | undefined, alarm: typeof startAlarm) {
   const sound = !report.silent && config?.alarm.enabled !== false;
@@ -59,7 +64,7 @@ function lastResort(kind: Kind, report: Report, config: Config | undefined, alar
   return {
     status: 'failed', alarm: sound ? 'playing' : 'off',
     gaps: ['Open Mayday could not save the alert, so no contacts and no monitoring service will be told.'],
-    next: ['Tell the person or anyone nearby to call the local emergency number now.'],
+    next: kind === 'drill' ? DRILL_NEXT : ['Tell the person or anyone nearby to call the local emergency number now.'],
   };
 }
 
@@ -106,7 +111,7 @@ async function raiseIncident(kind: Kind, report: Report) {
   ];
   return {
     ...summary(s), joined_running_incident: joined, gaps,
-    next: [
+    next: kind === 'drill' ? DRILL_NEXT : [
       number ? `If the person or anyone nearby can answer, tell them to call ${number} now.` : 'If the person or anyone nearby can answer, tell them to call the local emergency number now.',
       'Call emergency_status in about 20 seconds to see who was reached.',
       'Keep talking to the person. Call raise_emergency again if things get worse.',
