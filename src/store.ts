@@ -117,15 +117,20 @@ function send(id: string, m: Message) {
 }
 export const sendCancel = (id: string, cancel: Cancel) => send(id, { type: 'cancel', cancel });
 export const sendUpdate = (id: string, report: Report) => send(id, { type: 'update', report });
+/** Messages already read. If Windows will not let a file be deleted, it must still be acted on, once. */
+const handled = new Set<string>();
 export function readInbox(id: string): Message[] {
   const dir = path.join(dirOf(id), 'inbox');
   let names: string[];
   try { names = fs.readdirSync(dir); } catch { return []; }
   return names.filter(n => n.endsWith('.json')).sort().flatMap(n => {
     const file = path.join(dir, n);
-    let text: string;
-    try { text = fs.readFileSync(file, 'utf8'); } catch { return []; } // busy, so look again next time
-    fs.rmSync(file, { force: true });
+    const seen = handled.has(file);
+    let text = '';
+    if (!seen) try { text = fs.readFileSync(file, 'utf8'); } catch { return []; } // busy, so look again next time
+    handled.add(file);
+    try { fs.rmSync(file, { force: true }); } catch { /* try again next time */ }
+    if (seen) return [];
     // A damaged message is dropped, so it cannot hold up the alert.
     try { return [Message.parse(JSON.parse(text))]; } catch { return []; }
   });

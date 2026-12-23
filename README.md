@@ -83,7 +83,7 @@ This is optional and off by default. Open Mayday has a connector for [Noonlight]
 
 ## Status
 
-Version 0.1, a first draft. The protocol is in [SPEC.md](SPEC.md). The alarm has been run on one Windows computer. On Linux it has only been run by automated tests with the sound off. The macOS version has not been run yet. No emergency authority has reviewed or approved this project.
+Version 0.1, a first draft. The protocol is in [SPEC.md](SPEC.md). The alarm has been run on one Windows computer. On macOS and Linux it has only been run by automated tests with the sound off. No emergency authority has reviewed or approved this project.
 
 The code was written with an AI coding agent, directed by a person.
 

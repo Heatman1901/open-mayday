@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { beforeEach, test } from 'node:test';
+import { beforeEach, mock, test } from 'node:test';
 import { HttpError } from '../src/channels/http.js';
 import { raise } from '../src/relay.js';
 import * as store from '../src/store.js';
@@ -40,8 +40,27 @@ test('an alarm, page or keep-awake that breaks does not stop the contacts', asyn
 test('an alarm that cannot be stopped cleanly does not crash the relay', async () => {
   const { w, id, done } = start(config(), life(), 'real', { alarm: () => ({ stop: () => Promise.reject(new Error('stuck')) }) });
   await until(() => w.sent.length === 2);
-  store.sendCancel(id, { by: 'person', reason: 'ok' });
+  // With the PIN, because a slow computer may already have reached the dispatch step.
+  store.sendCancel(id, { by: 'person', reason: 'ok', pin: '1234' });
   assert.equal((await done).status, 'cancelled');
+});
+
+test('messages are acted on once, even if their files cannot be deleted', async () => {
+  const { id, w, done } = start(config(), life());
+  const real = fs.rmSync;
+  const rm = mock.method(fs, 'rmSync', (f: fs.PathLike, o?: fs.RmOptions) => {
+    if (String(f).includes('inbox')) throw new Error('EBUSY');
+    real(f, o);
+  });
+  try {
+    await until(() => w.sent.length === 2);
+    store.sendUpdate(id, life());
+    await until(() => w.sent.length === 4);
+    await wait(100);
+    assert.equal(w.sent.length, 4);
+    store.sendCancel(id, { by: 'person', reason: 'ok', pin: '1234' });
+    assert.equal((await done).status, 'cancelled');
+  } finally { rm.mock.restore(); }
 });
 
 test('a damaged inbox message does not hold up the alert', async () => {
