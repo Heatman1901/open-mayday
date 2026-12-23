@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import type { OAuthClientInformationFull } from '@modelcontextprotocol/sdk/shared/auth.js';
 import { Config, Report, type Cancel, type Kind, type State } from './types.js';
 
 export const home = () => process.env.OPEN_MAYDAY_HOME || path.join(os.homedir(), '.open-mayday');
@@ -44,6 +45,12 @@ export function loadConfig(): Config | undefined {
   return raw === undefined ? undefined : Config.parse(raw);
 }
 export const saveConfig = (c: Config) => writeAtomic(configFile(), JSON.stringify(Config.parse(c), null, 2));
+
+/** Who may use the relay over the network. Holds hashes only, never the sign-in code or a token. */
+export type Remote = { codeHash: string; clients: OAuthClientInformationFull[]; grants: { id: string; clientId: string; refresh: string[] }[] };
+const remoteFile = () => path.join(home(), 'remote.json');
+export const loadRemote = () => readJson<Remote>(remoteFile());
+export const saveRemote = (r: Remote) => writeAtomic(remoteFile(), JSON.stringify(r, null, 2));
 
 export const readState = (id: string) => readJson<State>(path.join(dirOf(id), 'state.json'));
 export const writeState = (s: State) => writeAtomic(path.join(dirOf(s.id), 'state.json'), JSON.stringify(s, null, 2));

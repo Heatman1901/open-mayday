@@ -58,6 +58,15 @@ For other MCP clients:
 
 You can also ask your agent to "open the Open Mayday settings". Keys and PINs go into the page, never into the chat.
 
+### Proactive and cloud agents
+
+- **OpenClaw** can start Open Mayday itself. See [the OpenClaw guide](docs/openclaw.md).
+- **Agents that run in the cloud**, such as Claude Duet and Muse, need a relay they can reach over the internet. You can [host one yourself](docs/cloud-agents.md). This is experimental.
+
+We have not tested any of these agents yet.
+
+### Agents without MCP
+
 Agents without MCP can use the command line. `node dist/src/cli.js guidance` prints the rules, and `node dist/src/cli.js raise < report.json` raises a real alert. [examples/report.json](examples/report.json) shows the format.
 
 ## Ways to reach contacts

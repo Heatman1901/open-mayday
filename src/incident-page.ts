@@ -3,7 +3,7 @@ import { openBrowser } from './alarm.js';
 import { emergencyNumber } from './numbers.js';
 import { placeFor } from './message.js';
 import { STYLE, servePage } from './local-page.js';
-import { summary } from './relay.js';
+import { contactsOnly, summary } from './relay.js';
 import * as store from './store.js';
 
 const html = (nonce: string) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -47,6 +47,6 @@ export async function incidentPage(engine: Engine, open = openBrowser): Promise<
       store.sendCancel(state.id, { by: 'person', reason: 'Someone at the computer said everyone is OK', pin });
     },
   });
-  open(page.url);
+  if (!contactsOnly()) open(page.url);
   return page;
 }

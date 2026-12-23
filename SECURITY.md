@@ -6,6 +6,7 @@ These matter most:
 
 - a way for a web page, file or agent to send an alert to an address or person that is not in the settings
 - a way to stop an alert without the person knowing
+- a way into a relay on the network without the owner's sign-in code
 - a way to read saved keys, PINs or addresses from outside the computer
 - anything that stops a real alert from going out
 

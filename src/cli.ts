@@ -6,6 +6,7 @@ import { GUIDANCE } from './guidance.js';
 import { incidentPage } from './incident-page.js';
 import { cancel, raise, readConfig, status } from './relay.js';
 import { DRILL, serveStdio, VERSION } from './server.js';
+import { newCode, serveRemote } from './remote.js';
 import { settingsPage } from './settings-page.js';
 import { logEvent } from './store.js';
 import { Report } from './types.js';
@@ -19,6 +20,10 @@ const HELP = `Open Mayday ${VERSION}
   open-mayday raise < report.json Raise an alert from a JSON report on stdin
   open-mayday cancel <id> --reason "..." [--pin 1234]
   open-mayday guidance            Print the rules an agent must follow
+
+For agents that run in the cloud, see docs/cloud-agents.md:
+  open-mayday new-code            Make a sign-in code and sign every agent out
+  open-mayday serve --url https://mayday.example.com [--port 8787] [--contacts-only]
 `;
 const print = (o: unknown) => console.log(JSON.stringify(o, null, 2));
 
@@ -32,7 +37,8 @@ async function stdin() {
 async function main() {
   const { values, positionals: [command, id] } = parseArgs({
     allowPositionals: true,
-    options: { reason: { type: 'string' }, pin: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } },
+    options: { reason: { type: 'string' }, pin: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
+      url: { type: 'string' }, port: { type: 'string', default: '8787' }, 'contacts-only': { type: 'boolean' } },
   });
   if (values.version) return console.log(VERSION);
   if (values.help) return console.log(HELP);
@@ -51,6 +57,15 @@ async function main() {
     case 'cancel':
       if (!id || !values.reason) throw new Error('Give the incident id and --reason');
       return print(await cancel(id, values.pin ? 'person' : 'agent', values.reason, values.pin));
+    case 'new-code': return console.log(`Your sign-in code, shown only once:\n\n  ${newCode()}\n\nKeep it in a password manager. Every agent has to sign in again.`);
+    case 'serve': {
+      if (!values.url) throw new Error('Give the public address, for example --url https://mayday.example.com');
+      if (values['contacts-only']) process.env.OPEN_MAYDAY_CONTACTS_ONLY = '1';
+      const { config, problem } = readConfig();
+      if (!config?.contacts.length) throw new Error(`${problem ?? 'No contacts are saved.'} Run "open-mayday setup" first.`);
+      const { mcpUrl } = await serveRemote(values.url, Number(values.port));
+      return console.log(`Open Mayday is listening on 127.0.0.1:${values.port}. Send HTTPS traffic there.\nAdd this address to your agent: ${mcpUrl.href}`);
+    }
     case 'guidance': return console.log(GUIDANCE);
     case '_worker': {
       // One broken part must not end an alert that is still running.

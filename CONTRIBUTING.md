@@ -5,6 +5,7 @@ Thank you for helping. This software may be used on someone's worst day, so we p
 ## Where help is needed
 
 - Running the [model tests](evals/README.md) on different models, and writing harder example conversations
+- Trying Open Mayday with [OpenClaw](docs/openclaw.md) and [cloud agents](docs/cloud-agents.md)
 - Testing the alarm on real macOS and Linux computers
 - Monitoring services outside the US
 - Alarm and message text in other languages
@@ -25,7 +26,7 @@ Thank you for helping. This software may be used on someone's worst day, so we p
 - If one route fails, the others must carry on. Add a test for it.
 - Tests must not make a sound or contact a real service.
 - Never put real personal data or keys in code, tests or issues.
-- Think hard before adding a dependency. There are two today.
+- Think hard before adding a dependency. There are four today.
 - You may use AI tools. You must understand and have tested what you send.
 
 To add a contact channel, start with `src/channels/contacts.ts`. Each channel has a `send` function and, if it can tell, an `acknowledged` function.

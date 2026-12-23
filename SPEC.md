@@ -87,6 +87,8 @@ A relay MUST offer a drill that uses the same routes. Every drill message MUST s
 
 **MCP.** Tools named `raise_emergency`, `cancel_emergency` and `emergency_status`. The input of `raise_emergency` is the report. A relay MAY add tools for settings and drills. It MUST NOT ask for keys or PINs through the agent.
 
+**Over the network.** A relay MAY offer the same tools over MCP's Streamable HTTP. It MUST then use HTTPS and MUST NOT accept an agent before the person has signed it in. If no alarm can sound near the person, it MUST tell the agent.
+
 **Command line.** `open-mayday raise` reads a report as JSON on standard input and prints the result as JSON.
 
 ## 9. Alert format

@@ -5,12 +5,16 @@ import { emergencyNumber } from './numbers.js';
 import { alarmText, placeFor } from './message.js';
 import { startAlarm } from './alarm.js';
 import * as store from './store.js';
-import type { Config, Kind, Report, State } from './types.js';
+import { Dispatch, type Config, type Kind, type Report, type State } from './types.js';
+
+/** Set on a rented server: there is nobody there to hear an alarm, and nobody could cancel a dispatch with a PIN. */
+export const contactsOnly = () => process.env.OPEN_MAYDAY_CONTACTS_ONLY === '1';
 
 /** A broken settings file must not stop the alarm, so callers get the problem as text. */
 export function readConfig(): { config?: Config; problem?: string } {
   try {
     const config = store.loadConfig();
+    if (config && contactsOnly()) return { config: { ...config, alarm: { ...config.alarm, enabled: false }, dispatch: Dispatch.parse({}) } };
     return config ? { config } : { problem: 'Nothing is set up yet. Only the alarm on this computer will work.' };
   } catch {
     return { problem: 'The settings file cannot be read. Only the alarm on this computer will work. Open the settings page to fix it.' };
@@ -59,7 +63,7 @@ const DRILL_NEXT = [
 
 /** What to do when the disk is full or the folder cannot be used: make noise, which needs neither. */
 function lastResort(kind: Kind, report: Report, config: Config | undefined, alarm: typeof startAlarm) {
-  const sound = !report.silent && config?.alarm.enabled !== false;
+  const sound = !contactsOnly() && !report.silent && config?.alarm.enabled !== false;
   if (sound) alarm({ text: alarmText(config, kind), volume: config?.alarm.volume ?? 100, seconds: kind === 'drill' ? 8 : 600 });
   return {
     status: 'failed', alarm: sound ? 'playing' : 'off',
@@ -105,6 +109,7 @@ async function raiseIncident(kind: Kind, report: Report) {
   const gaps = [
     ...(joined || s.pid ? [] : ['The relay did not start. Nothing has been sent.']),
     ...(problem ? [problem] : []),
+    ...(contactsOnly() ? ['This relay runs on a server. No alarm sounds near the person and nothing opens on their screen.'] : []),
     ...(config && !config.contacts.length ? ['No contacts are saved, so no one outside the room will be told.'] : []),
     ...(!config || config.dispatch.mode === 'off' ? ['No monitoring service is connected, so emergency services will not be contacted.'] : []),
     ...(config?.dispatch.mode === 'sandbox' ? ['The monitoring service is in sandbox mode, so no real help will be sent.'] : []),

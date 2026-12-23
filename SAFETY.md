@@ -34,6 +34,7 @@ Agents are also told not to reveal a silent alert if someone else may be typing.
 - **False cancels.** A tricked agent can cancel an alert. If contacts were already told, they hear about the cancel and are asked to check anyway. If not, they hear nothing. Once a monitoring service has been contacted, cancelling needs your PIN.
 - **Scams.** A message can still contain false claims, because an agent wrote part of it. Tell your contacts to check on you directly, and never to send money because of an alert.
 - **What this does not stop.** A program that can run commands as you can read and change the settings file. The PIN protects against mistakes, not against malware.
+- **A relay on the internet.** If you [host one](docs/cloud-agents.md), anyone can reach its sign-in page. Only your code lets an agent in. Someone could try to trick you into typing it, so only do that when you are connecting an agent yourself.
 - **Saved data.** Your settings, keys and past alerts are stored unencrypted in `.open-mayday` in your home folder. Delete old alerts from its `incidents` folder when you like.
 - **ntfy topics.** Anyone who knows the topic name can read the alerts, so keep it private or run your own ntfy server.
 

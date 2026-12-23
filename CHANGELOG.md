@@ -5,6 +5,8 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, any ver
 ## Unreleased
 
 - Agents must not reveal a silent alert to anyone who may not be the person in danger
+- Relay over the network with sign-in, for agents that run in the cloud (experimental)
+- Guides for OpenClaw and cloud agents
 - Model tests for deciding when to raise an alert
 
 ## 0.1.0 - 2026-12-23

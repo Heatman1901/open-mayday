@@ -31,13 +31,14 @@ function realBackend(): Backend {
   };
 }
 
-export function createServer(backend = realBackend()) {
+/** remote: the agent runs somewhere else, so it gets no tool that opens a window here. */
+export function createServer(backend = realBackend(), { remote = false } = {}) {
   const server = new McpServer({ name: 'open-mayday', version: VERSION }, { instructions: GUIDANCE });
   const local = { openWorldHint: false, readOnlyHint: false, destructiveHint: false };
 
   server.registerTool('raise_emergency', {
     title: 'Raise an emergency alert',
-    description: 'Get human help for a person who may be in real danger. Sounds an alarm on this computer, tells their saved contacts, and can alert a monitoring service if they connected one. Call it again to add news or raise the severity. The address always comes from the person\'s own settings.',
+    description: 'Get human help for a person who may be in real danger. Sounds an alarm on their computer, tells their saved contacts, and can alert a monitoring service if they connected one. Call it again to add news or raise the severity. The address always comes from the person\'s own settings.',
     inputSchema: Report.shape,
     annotations: { ...local, openWorldHint: true },
   }, async args => answer(await backend.raise('real', Report.parse(args))));
@@ -55,7 +56,7 @@ export function createServer(backend = realBackend()) {
     annotations: { openWorldHint: false, readOnlyHint: true },
   }, async () => answer(backend.status()));
 
-  server.registerTool('open_settings', {
+  if (!remote) server.registerTool('open_settings', {
     title: 'Open the settings page',
     description: 'Opens a private page in the person\'s browser where they add contacts, addresses and services, or run a drill. Use it when they ask to set up or change Open Mayday. Never ask for passwords, tokens or a PIN in chat.',
     annotations: local,
